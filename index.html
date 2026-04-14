@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Generate PDF</title>
+<title>Generate PDF ZIP</title>
 
 <style>
 body {
@@ -55,6 +55,11 @@ button:hover {
   background:#218838;
 }
 
+button:disabled {
+  background:#999;
+  cursor:not-allowed;
+}
+
 .result {
   margin-top:20px;
   padding:10px;
@@ -77,7 +82,7 @@ button:hover {
 <body>
 
 <div class="container">
-  <h2>Generate PDF Range</h2>
+  <h2>Generate PDF ZIP Pressure</h2>
 
   <label>Start Row:</label>
   <input type="number" id="start" placeholder="Contoh: 2">
@@ -85,15 +90,18 @@ button:hover {
   <label>End Row:</label>
   <input type="number" id="end" placeholder="Contoh: 10">
 
-  <button id="generateBtn">Generate</button>
+  <label>Email Tujuan:</label>
+  <input type="email" id="email" placeholder="contoh@email.com">
+
+  <button id="generateBtn">Generate & Send</button>
 
   <div id="resultBox" class="result"></div>
 </div>
 
 <script>
 
-// ===== GANTI DENGAN URL APPSCRIPT KAMU =====
-const scriptURL = "https://script.google.com/macros/s/AKfycbw-hWwLTAjgujAeDl_X4raYc7U0CZr4Jg3kSBMayYa3bUnmGdpmVmHf0ZZSZ1s2BRbI7A/exec";
+// ===== URL APPS SCRIPT =====
+const scriptURL = "https://script.google.com/macros/s/AKfycbyTewLRwBHBbsx_0CjV-TIF4rKsai9E-28ptp07b2vsYW-HImVN3QxHQ9qt-1erf2S5xA/exec";
 
 const btn = document.getElementById("generateBtn");
 const resultBox = document.getElementById("resultBox");
@@ -102,9 +110,16 @@ btn.addEventListener("click", async () => {
 
   const start = document.getElementById("start").value;
   const end = document.getElementById("end").value;
+  const email = document.getElementById("email").value;
 
-  if (!start || !end) {
-    showResult("Start dan End wajib diisi", false);
+  // VALIDASI
+  if (!start || !end || !email) {
+    showResult("Semua field wajib diisi", false);
+    return;
+  }
+
+  if (!validateEmail(email)) {
+    showResult("Format email tidak valid", false);
     return;
   }
 
@@ -117,7 +132,8 @@ btn.addEventListener("click", async () => {
       method: "POST",
       body: new URLSearchParams({
         start: start,
-        end: end
+        end: end,
+        email: email
       })
     });
 
@@ -135,6 +151,7 @@ btn.addEventListener("click", async () => {
 
       showResult(
         `✅ SUCCESS<br>
+        File ZIP sudah dikirim ke email<br><br>
         Success: ${data.success}<br>
         Skip: ${data.skip}<br>
         Fail: ${data.fail}`,
@@ -150,10 +167,17 @@ btn.addEventListener("click", async () => {
   }
 
   btn.disabled = false;
-  btn.textContent = "Generate";
+  btn.textContent = "Generate & Send";
 });
 
 
+// VALIDASI EMAIL
+function validateEmail(email) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+}
+
+
+// TAMPILKAN RESULT
 function showResult(message, isSuccess) {
   resultBox.style.display = "block";
   resultBox.className = "result " + (isSuccess ? "success" : "error");
